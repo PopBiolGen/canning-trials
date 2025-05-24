@@ -1,0 +1,38 @@
+library(tidyverse)
+library(readxl)
+
+trap.data <- read_xlsx(path = "dat/PSHB_Trial_Data.xlsx", sheet = "Trap Details", range = "A1:BF17")
+names(trap.data) <- make.names(names(trap.data))
+
+trap.data <- select(trap.data, id = Trap_ID, 
+                    install.date = Trap.Installed, 
+                    treatment = Treatment,
+                    Base.Line,
+                    contains("Total"))
+
+review.dates <- c("2024-11-20", 
+                  "2024-12-02", 
+                  "2024-12-20", 
+                  "2025-01-03", 
+                  "2025-01-15", 
+                  "2025-01-29", 
+                  "2025-02-12", 
+                  "2025-02-26", 
+                  "2025-03-13", 
+                  "2025-04-04", 
+                  "2025-04-16", 
+                  "2025-05-01", 
+                  "2025-05-15")
+names(trap.data)[4:16] <- review.dates
+
+trap.data <- pivot_longer(data = trap.data, cols = 4:16) |>
+  mutate(date = as.Date(name)) |>
+  select(-name) |>
+  mutate(treatment = as.factor(treatment))
+
+
+inject.data <- read_xlsx(path = "dat/PSHB_Trial_Data.xlsx", sheet = "Injection data", range = "A2:H194") |>
+  filter(!is.na(Group)) |>
+  filter(!grepl("Group", Group) & !grepl("Added by DPIRD", Group))
+
+inject.data$`Date of Injection` <- as.Date("2024-12-22") # close enough for now given weird arse excel import of dates.
