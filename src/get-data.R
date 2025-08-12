@@ -34,7 +34,7 @@ trap.data <- pivot_longer(data = trap.data, cols = 4:16) |>
   mutate(treatment = as.factor(treatment))
 
 
-inject.data <- read_xlsx(path = "dat/PSHB_Trial_Data.xlsx", sheet = "Injection data", range = "A2:H194") |>
+inject.data <- read_xlsx(path = trap.path, sheet = "Injection data", range = "A2:H194") |>
   filter(!is.na(Group)) |>
   filter(!grepl("Group", Group) & !grepl("Added by DPIRD", Group))
 
@@ -47,8 +47,16 @@ dis.path <- file.path(Sys.getenv("DATA_PATH"), "Canning-trials/Copy-of-Dissectio
 
 # Limb-level data
 dis.ll <- read_xlsx(path = dis.path, sheet = "Limb-Level", range = "A1:L57")
-names(dis.ll) <- make.names(names(dis.ll))
+names(dis.ll) <- gsub(pattern = "\\.\\.", replacement = ".", make.names(names(dis.ll)))
+
+dis.ll <- dis.ll |> 
+  mutate(Est.Height.m. = as.numeric(gsub("m", "", Est.Height.m.)),
+         Dia.Sample.mm. = as.numeric(gsub("mm", "", Dia.Sample.mm.)),
+         X.Live.Beetles = as.numeric(gsub("?", "", X.Live.Beetles)),
+         X.Dead.Beetles = as.numeric(gsub(" hatched pupae", "", X.Dead.Beetles)),
+         Treatment. = as.factor(Treatment.))
+
 
 # Gallery-level data
 dis.gl <- read_xlsx(path = dis.path, sheet = "Gallery-Level", range = "A1:N236")
-names(dis.gl) <- make.names(names(dis.gl))
+names(dis.gl) <- gsub(pattern = "\\.\\.", replacement = ".", make.names(names(dis.gl)))
