@@ -1,7 +1,10 @@
 library(tidyverse)
 library(readxl)
 
-trap.data <- read_xlsx(path = "dat/PSHB_Trial_Data.xlsx", sheet = "Trap Details", range = "A1:BF17")
+##### Trap Data #####
+
+trap.path <- file.path(Sys.getenv("DATA_PATH"), "Canning-trials/PSHB_Trial_Data.xlsx")
+trap.data <- read_xlsx(path = trap.path, sheet = "Trap Details", range = "A1:BF17")
 names(trap.data) <- make.names(names(trap.data))
 
 trap.data <- select(trap.data, id = Trap_ID, 
@@ -36,3 +39,16 @@ inject.data <- read_xlsx(path = "dat/PSHB_Trial_Data.xlsx", sheet = "Injection d
   filter(!grepl("Group", Group) & !grepl("Added by DPIRD", Group))
 
 inject.data$`Date of Injection` <- as.Date("2024-12-22") # close enough for now given weird arse excel import of dates.
+
+
+##### Dissection Data #####
+
+dis.path <- file.path(Sys.getenv("DATA_PATH"), "Canning-trials/Copy-of-Dissection-Details-copy_2025-08-12.xlsx")
+
+# Limb-level data
+dis.ll <- read_xlsx(path = dis.path, sheet = "Limb-Level", range = "A1:L57")
+names(dis.ll) <- make.names(names(dis.ll))
+
+# Gallery-level data
+dis.gl <- read_xlsx(path = dis.path, sheet = "Gallery-Level", range = "A1:N236")
+names(dis.gl) <- make.names(names(dis.gl))
