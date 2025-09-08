@@ -43,7 +43,11 @@ ggplot(data = dis.ll, mapping = aes(x = Treatment., y = X.Dead.Beetles, color = 
 
 ggplot(data = dis.ll, mapping = aes(x = Treatment., y = dead.per, color = Treatment.)) +
   geom_point(position = position_jitter(width = 0.2, height = NULL), size = 2) +
+  labs(x = "Treatment group",
+       y = "Dead beetles per hole"
+       color = "Treatment group")
   theme_minimal()
+ggsave(filename = "out/dead-beetles-per-hole.png", width = 16, height = 10, units = "cm", dpi = 300)
 
 
 # Some initial models
@@ -63,8 +67,8 @@ anova(mod.dead.per)
 
 # Fitting a ZIP to the count data
 
-mod.dead.zip <- glmmTMB(X.Dead.Beetles~Treatment., ziformula = ~Treatment., family = poisson, data = dis.ll)
-mod.dead.zip.null <- glmmTMB(X.Dead.Beetles~1, ziformula = ~1, family = poisson, data = dis.ll)
+mod.dead.zip <- glmmTMB(X.Dead.Beetles~Treatment., ziformula = ~Treatment., family = poisson, offset = ln.holes, data = dis.ll)
+mod.dead.zip.null <- glmmTMB(X.Dead.Beetles~1, ziformula = ~1, family = poisson, offset = ln.holes, data = dis.ll)
 summary(mod.dead.zip)
 anova(mod.dead.zip, mod.dead.zip.null)
 
