@@ -50,6 +50,7 @@ dis.ll <- read_xlsx(path = dis.path, sheet = "Limb-Level", range = "A1:L57")
 names(dis.ll) <- gsub(pattern = "\\.\\.", replacement = ".", make.names(names(dis.ll)))
 
 dis.ll <- dis.ll |> 
+  filter(is.finite(Limb.ID )) |> 
   mutate(Est.Height.m. = as.numeric(gsub("m", "", Est.Height.m.)),
          Dia.Sample.mm. = as.numeric(gsub("mm", "", Dia.Sample.mm.)),
          X.Live.Beetles = as.numeric(gsub("?", "", X.Live.Beetles)),
@@ -60,3 +61,10 @@ dis.ll <- dis.ll |>
 # Gallery-level data
 dis.gl <- read_xlsx(path = dis.path, sheet = "Gallery-Level", range = "A1:N236")
 names(dis.gl) <- gsub(pattern = "\\.\\.", replacement = ".", make.names(names(dis.gl)))
+
+dis.gl <- dis.gl |> 
+  filter(is.finite(Limb.ID )) |> 
+  group_by(Tree.ID.VT.DPIRD.ID, Treatment., Group., Limb.ID, Sample.) |> 
+  select(X.Live.Beetles, X.Dead.Beetles, X.Larvae, X.Pupae) |> 
+  summarise(tot.live = sum(X.Live.Beetles), tot.dead = sum(X.Dead.Beetles), tot.larv = sum(X.Larvae), tot.pup = sum(X.Pupae)) |> 
+  mutate(tot.ind = tot.live+tot.dead+tot.larv+tot.pup, Treatment. = as.factor(Treatment.))
